@@ -13,14 +13,13 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 echo 'Installing Python dependencies'
-                bat 'python -m pip install -r requirements.txt'
-            }
+                bat '"C:\\Users\\Mini Hp\\AppData\\Local\\Programs\\Python\\Python310\\python.exe" -m pip install -r requirements.txt'            }
         }
 
         stage('Test') {
             steps {
                 echo 'Running application tests'
-                bat 'python -m pytest'
+                bat '"C:\\Users\\Mini Hp\\AppData\\Local\\Programs\\Python\\Python310\\python.exe" -m pytest'
             }
         }
 
