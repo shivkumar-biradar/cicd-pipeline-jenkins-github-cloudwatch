@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -27,9 +28,17 @@ pipeline {
             steps {
                 withCredentials([file(credentialsId: 'ec2-ssh-key', variable: 'SSH_KEY')]) {
                     bat '''
+                    icacls "%SSH_KEY%" /inheritance:r
+                    icacls "%SSH_KEY%" /grant:r "SYSTEM:(R)" "Administrators:(R)"
                     "C:\\Windows\\System32\\OpenSSH\\ssh.exe" -i "%SSH_KEY%" -o StrictHostKeyChecking=no ec2-user@18.145.117.64 "cd /home/ec2-user/cicd-pipeline-jenkins-github-cloudwatch && git fetch origin && git reset --hard origin/main && sudo systemctl restart flaskapp"
                     '''
                 }
+            }
+        }
+
+        stage('Build Complete') {
+            steps {
+                echo 'Application deployment completed successfully'
             }
         }
     }
