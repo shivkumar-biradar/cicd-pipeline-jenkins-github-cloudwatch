@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 echo 'Downloading project from GitHub'
@@ -13,7 +12,8 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 echo 'Installing Python dependencies'
-                bat '"C:\\Users\\Mini Hp\\AppData\\Local\\Programs\\Python\\Python310\\python.exe" -m pip install -r requirements.txt'            }
+                bat '"C:\\Users\\Mini Hp\\AppData\\Local\\Programs\\Python\\Python310\\python.exe" -m pip install -r requirements.txt'
+            }
         }
 
         stage('Test') {
@@ -23,9 +23,13 @@ pipeline {
             }
         }
 
-        stage('Build Complete') {
+        stage('Deploy to EC2') {
             steps {
-                echo 'Application build and testing completed successfully'
+                withCredentials([file(credentialsId: 'ec2-ssh-key', variable: 'SSH_KEY')]) {
+                    bat '''
+                    "C:\\Windows\\System32\\OpenSSH\\ssh.exe" -i "%SSH_KEY%" -o StrictHostKeyChecking=no ec2-user@18.145.117.64 "cd /home/ec2-user/cicd-pipeline-jenkins-github-cloudwatch && git fetch origin && git reset --hard origin/main && sudo systemctl restart flaskapp"
+                    '''
+                }
             }
         }
     }
